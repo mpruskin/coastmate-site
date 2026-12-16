@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live location - CoastMate&#8482;</title>
+<meta name="robots" content="noindex, nofollow">
+<!-- "origin": the page sends only https://coastmate.ai/ (never a path, never the "#" part) to anyone who asks. Google's key restriction (https://coastmate.ai/*) needs that much. The data request and the Google Maps link send nothing. -->
+<meta name="referrer" content="origin">
+<meta name="color-scheme" content="light dark">
+<!--
+  Content-Security-Policy: this site, Google Maps (only the hosts Google documents for the Maps JavaScript API) and the data address. Written out in docs/live-page-spec.md.
+    script-src   this site; Google's script hosts; 'unsafe-eval' and blob: (both in Google's documented policy: the Maps API needs them)
+    style-src    this site; 'unsafe-inline' (Google Maps adds inline styles)
+    img-src      this site; Google's image and tile hosts; data:
+    font-src     this site only (the wordmark's font file)
+    connect-src  this site; Google's API hosts; data: and blob:; plus the origin of DATA_URL in live-config.js (EMPTY today, so this site only: the sample files need it)
+    worker-src   blob: (Google Maps)
+    Not allowed: fonts (the Google Maps controls use the phone's own font), frames (Street View is off), forms, <base>, everything else.
+  When the server address is known, add its origin to connect-src, for example:  connect-src 'self' https://*.googleapis.com *.google.com https://*.gstatic.com data: blob: https://live-api.example.com
+  scripts/test-live-page.mjs fails if the hosts here are not Google's documented ones, or if connect-src and DATA_URL disagree.
+-->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://*.googleapis.com https://*.gstatic.com *.google.com 'unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' https://*.googleapis.com https://*.gstatic.com *.google.com *.googleusercontent.com data:; font-src 'self'; connect-src 'self' https://*.googleapis.com *.google.com https://*.gstatic.com data: blob: https://jjegpldalxpthcgmhcfh.supabase.co; worker-src blob:; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="live.css">
+<!-- These three run first, in this order. live-app.js reads the part of the address after "#" and removes it from the address bar before the page is drawn. -->
+<script src="live-config.js"></script>
+<script src="live-logic.js"></script>
+<script src="live-app.js"></script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <!-- brand:header --><img class="emblem" src="../assets/emblem.png" alt="" width="36" height="33"><span class="brand" role="img" aria-label="CoastMate">Coast<span class="mate">Mate</span><sup class="tm">&#8482;</sup></span><!-- /brand:header -->
+  </div>
+</header>
+
+<div id="sample" class="sample" role="note" hidden>SAMPLE DATA</div>
+
+<main id="main" class="wrap" tabindex="-1">
+  <noscript><p class="message">This page needs JavaScript to show the location.</p></noscript>
+
+  <!-- The out-of-coverage note: shown here, at the top, when the latest position is older than the limit (STALE_AFTER_MINUTES in live-config.js). -->
+  <p id="note" class="banner coverage" role="status" hidden></p>
+  <!-- Shown when a refresh fails. The last data stays on the page. -->
+  <p id="server-error" class="banner neutral" role="status" hidden></p>
+
+  <h1 id="boat">Live location</h1>
+  <p id="message" class="message" hidden></p>
+  <p id="loading" class="message">Loading.</p>
+
+  <!-- Under the boat name: when the boat left and when it is expected back (in the boat's time zone). Shown for an active, stale or overdue trip; not for an ended or invalid link. -->
+  <div id="times" class="times" hidden>
+    <p id="departed"></p>
+    <p id="expected"></p>
+  </div>
+
+  <div id="live" class="layout" hidden>
+    <section id="facts" class="card" aria-labelledby="facts-h">
+      <h2 id="facts-h">Latest</h2>
+      <dl>
+        <div><dt>Last updated</dt><dd id="updated"></dd></div>
+        <div><dt>Battery</dt><dd id="battery"></dd></div>
+        <div><dt>Position</dt><dd id="position"></dd></div>
+      </dl>
+      <p id="track-summary" class="small"></p>
+      <!--
+        RESERVED: the "I've reached them" button goes here, under the facts. NOT BUILT. It comes in a later step (docs/live-page-spec.md, open items).
+        It will need a second request to the server (the same token header) and a confirmation state. Leave this spot empty until then.
+      -->
+    </section>
+
+    <section id="map-section" class="map-wrap" aria-labelledby="map-h">
+      <h2 id="map-h" class="sr-only">Map</h2>
+      <!-- Google Maps goes in #map. It is only used when the Google script has loaded. -->
+      <div id="map" role="region" aria-label="Map of the boat's track and latest position. The same facts are written above." hidden></div>
+      <!-- Otherwise (no key, Google blocked or not answering) this picture: the track and the latest position, scaled to the track. Filled in by live-app.js. -->
+      <figure id="fallback" class="fallback">
+        <svg id="fallback-svg" role="img" aria-labelledby="fallback-title" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid meet"></svg>
+        <figcaption id="fallback-note" class="small"></figcaption>
+      </figure>
+      <p id="map-link" class="maplink" hidden><a id="open-maps" href="#" target="_blank" rel="noopener noreferrer">Open in Google Maps</a></p>
+    </section>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <p>Shared from the CoastMate<sup class="tm">&#8482;</sup> app.</p>
+    <p><a id="privacy" href="/privacy.html">Privacy policy</a></p>
+  </div>
+</footer>
+</body>
+</html>
