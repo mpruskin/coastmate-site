@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stop these emails</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<!--
+  Content-Security-Policy: this page's own inline style and script, this site's images and font, and one server address.
+    connect-src  only the Test project (the same origin as STOP_URL below). Change both together when Marc says live.
+    Not allowed: other scripts, frames, forms, <base>, everything else.
+-->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; font-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://jjegpldalxpthcgmhcfh.supabase.co; base-uri 'none'; form-action 'none'">
+<style>
+  :root { --ink: #0b1f44; --muted: #4a5a78; --line: #d5dbe6; --brand: #0b3b80; --brand-text: #ffffff; --bg: #f5f7fb; --card: #ffffff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink: #eef2fa; --muted: #aab6cd; --line: #2b3a5a; --brand: #ffd700; --brand-text: #001a4d; --bg: #001a4d; --card: #0b2a63; }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px; background: var(--bg); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.5; }
+  main { width: 100%; max-width: 440px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 32px 24px; text-align: center; }
+  .logo { display: block; width: 160px; max-width: 60%; height: auto; margin: 0 auto 24px; background: #ffffff; border-radius: 12px; }
+  h1 { margin: 0 0 12px; font-size: 1.5rem; line-height: 1.25; }
+  p { margin: 0 0 16px; font-size: 1.0625rem; }
+  .button { display: block; width: 100%; min-height: 52px; padding: 14px 20px; margin: 24px 0 16px; border: 0; border-radius: 12px; background: var(--brand); color: var(--brand-text); font-family: inherit; font-size: 1.0625rem; font-weight: 700; line-height: 1.5; cursor: pointer; }
+  .button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .button[aria-disabled="true"] { opacity: 0.6; cursor: default; }
+  .button[hidden] { display: none; }
+  .footer { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; margin: 24px 0 0; padding: 16px 0 0; border-top: 1px solid var(--line); }
+  .footer a { color: var(--ink); font-size: 1rem; padding: 8px 4px; }
+  .footer a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  /* brand:css */
+  @font-face { font-family: "Arimo"; src: url("../assets/fonts/Arimo-Bold-latin.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+  :root { --wm-coast: #012562; --wm-mate: #e0b400; }
+  @media (prefers-color-scheme: dark) { :root { --wm-coast: #ffffff; --wm-mate: #ffd700; } }
+  .brand-head { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 0 0 24px; }
+  .brand-head .logo { margin: 0; }
+  .wordmark { margin: 0; font-size: 2.25rem; line-height: 1.1; font-family: "Arimo", Arial, Helvetica, sans-serif; font-weight: 700; letter-spacing: 0.2px; color: var(--wm-coast); text-align: center; }
+  .wordmark .mate { color: var(--wm-mate); }
+  .wordmark .wm-mark { font-size: 0.32em; font-weight: 700; line-height: 0; position: relative; top: -1.52em; margin-left: 2px; }
+  sup.tm { font-size: 0.55em; font-weight: 600; line-height: 0; margin-left: 1px; }
+  /* /brand:css */
+</style>
+</head>
+<body>
+<main>
+  <!-- brand:header -->
+  <div class="brand-head">
+    <img class="logo" alt="" width="160" height="148" src="../assets/logo.png">
+    <p class="wordmark" role="img" aria-label="CoastMate">Coast<span class="mate">Mate</span><span class="wm-mark" aria-hidden="true">&#8482;</span></p>
+  </div>
+  <!-- /brand:header -->
+  <h1>Stop these emails</h1>
+  <p id="line" role="status" aria-live="polite"></p>
+  <button id="action" class="button" type="button" hidden></button>
+  <nav class="footer" aria-label="Privacy, terms and support"><a href="../privacy.html">Privacy</a><a href="../terms.html">Terms</a><a href="../support.html">Support</a></nav>
+</main>
+<script>
+/* The server's "Stop these emails" function. THIS POINTS AT THE TEST SERVER (Tyler's Test project).
+   It must change to the live address when Marc says live, together with connect-src in the
+   Content-Security-Policy above. */
+var STOP_URL = 'https://jjegpldalxpthcgmhcfh.supabase.co/functions/v1/email-stops';
+
+/* The token is the part of the address after "#" (coastmate.ai/stop-emails/#<token>), so it never reaches a
+   server log. This page never stores it, never puts it in a query string and never writes it to the console. */
+(function () {
+  var TEXT = {
+    before: 'You will no longer get emails from CoastMate, including late-trip alerts.',
+    done: 'Done. You will no longer get these emails.',
+    failed: 'Something went wrong. Please try again, or reply to the email you received.',
+    stop: 'Stop emails',
+    resume: 'Start them again'
+  };
+  var line = document.getElementById('line');
+  var button = document.getElementById('action');
+  var raw = location.hash.slice(1);
+  var token = /^[0-9a-f]{64}$/.test(raw) ? raw : '';
+  var next = 'stop';
+  var busy = false;
+
+  function show(text, action) {
+    line.textContent = text;
+    if (action) {
+      next = action;
+      button.textContent = action === 'stop' ? TEXT.stop : TEXT.resume;
+      button.hidden = false;
+    } else {
+      button.hidden = true;
+    }
+  }
+
+  function send(action) {
+    var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 20000) : null;
+    return fetch(STOP_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: token, action: action }),
+      credentials: 'omit',
+      cache: 'no-store',
+      referrerPolicy: 'no-referrer',
+      redirect: 'error',
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (res) {
+      if (!res.ok) throw new Error('status');
+      return res.json();
+    }).then(function (data) {
+      if (!data || data.ok !== true || data.stopped !== (action === 'stop')) throw new Error('answer');
+    }).finally(function () {
+      if (timer) clearTimeout(timer);
+    });
+  }
+
+  button.addEventListener('click', function () {
+    if (busy || !token) return;
+    var action = next;
+    busy = true;
+    button.setAttribute('aria-disabled', 'true');
+    send(action).then(function () {
+      if (action === 'stop') show(TEXT.done, 'resume');
+      else show(TEXT.before, 'stop');
+    }, function () {
+      show(TEXT.failed, action);
+    }).finally(function () {
+      busy = false;
+      button.removeAttribute('aria-disabled');
+    });
+  });
+
+  if (token) show(TEXT.before, 'stop');
+  else show(TEXT.failed, null);
+})();
+</script>
+</body>
+</html>
