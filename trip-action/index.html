@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CoastMate&#8482;</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<!--
+  Content-Security-Policy: this page's own inline style and script, this site's images and font, and one server address.
+    connect-src  only the Test project (the same origin as ACTION_URL below). Change both together when Marc says live.
+    Not allowed: other scripts, frames, forms, <base>, everything else.
+-->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; font-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://jjegpldalxpthcgmhcfh.supabase.co; base-uri 'none'; form-action 'none'">
+<style>
+  :root { --ink: #0b1f44; --muted: #4a5a78; --line: #d5dbe6; --brand: #0b3b80; --brand-text: #ffffff; --bg: #f5f7fb; --card: #ffffff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink: #eef2fa; --muted: #aab6cd; --line: #2b3a5a; --brand: #ffd700; --brand-text: #001a4d; --bg: #001a4d; --card: #0b2a63; }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px; background: var(--bg); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.5; }
+  main { width: 100%; max-width: 440px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 32px 24px; text-align: center; }
+  .logo { display: block; width: 160px; max-width: 60%; height: auto; margin: 0 auto 24px; background: #ffffff; border-radius: 12px; }
+  p { margin: 0 0 16px; font-size: 1.0625rem; }
+  .button { display: block; width: 100%; min-height: 52px; padding: 14px 20px; margin: 24px 0 16px; border: 0; border-radius: 12px; background: var(--brand); color: var(--brand-text); font-family: inherit; font-size: 1.0625rem; font-weight: 700; line-height: 1.5; cursor: pointer; }
+  .button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .button[aria-disabled="true"] { opacity: 0.6; cursor: default; }
+  .button[hidden] { display: none; }
+  .footer { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; margin: 24px 0 0; padding: 16px 0 0; border-top: 1px solid var(--line); }
+  .footer a { color: var(--ink); font-size: 1rem; padding: 8px 4px; }
+  .footer a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  /* brand:css */
+  @font-face { font-family: "Arimo"; src: url("../assets/fonts/Arimo-Bold-latin.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+  :root { --wm-coast: #012562; --wm-mate: #e0b400; }
+  @media (prefers-color-scheme: dark) { :root { --wm-coast: #ffffff; --wm-mate: #ffd700; } }
+  .brand-head { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 0 0 24px; }
+  .brand-head .logo { margin: 0; }
+  .wordmark { margin: 0; font-size: 2.25rem; line-height: 1.1; font-family: "Arimo", Arial, Helvetica, sans-serif; font-weight: 700; letter-spacing: 0.2px; color: var(--wm-coast); text-align: center; }
+  .wordmark .mate { color: var(--wm-mate); }
+  .wordmark .wm-mark { font-size: 0.32em; font-weight: 700; line-height: 0; position: relative; top: -1.52em; margin-left: 2px; }
+  sup.tm { font-size: 0.55em; font-weight: 600; line-height: 0; margin-left: 1px; }
+  /* /brand:css */
+</style>
+</head>
+<body>
+<main>
+  <!-- brand:header -->
+  <div class="brand-head">
+    <img class="logo" alt="" width="160" height="148" src="../assets/logo.png">
+    <p class="wordmark" role="img" aria-label="CoastMate">Coast<span class="mate">Mate</span><span class="wm-mark" aria-hidden="true">&#8482;</span></p>
+  </div>
+  <!-- /brand:header -->
+  <p id="line" role="status" aria-live="polite"></p>
+  <button id="action" class="button" type="button" hidden></button>
+  <nav class="footer" aria-label="Privacy, terms and support"><a href="../privacy.html">Privacy</a><a href="../terms.html">Terms</a><a href="../support.html">Support</a></nav>
+</main>
+<script>
+/* The server's "contact-actions" function (the shore contact's two email buttons). THIS POINTS AT THE TEST SERVER
+   (Tyler's Test project). It must change to the live address when Marc says live, together with connect-src in the
+   Content-Security-Policy above. */
+var ACTION_URL = 'https://jjegpldalxpthcgmhcfh.supabase.co/functions/v1/contact-actions';
+
+/* The token and the action are the part of the address after "#" (coastmate.ai/trip-action/#<token>&a=reached or
+   &a=later), so they never reach a server log. Opening the page sends nothing: mail programs open links by themselves,
+   so only a tap on the button sends the request. This page never stores the token, never puts it in a query string
+   and never writes it to the console. */
+(function () {
+  var TEXT = {
+    reachedButton: "I've reached them, they're OK",
+    laterButton: "Still checking, remind me later",
+    reached: "Thank you. No more messages will be sent about this trip.",
+    paused: "We will hold the emails for 60 minutes. If the trip is still not ended after that, the next email goes out. Texts are not paused.",
+    pause_limit: "You can't pause these emails again. If you have reached them, tap \"I've reached them, they're OK.\"",
+    ended: "This trip has ended. Nothing more will be sent.",
+    not_overdue: "This trip now has a later return time. Nothing was changed.",
+    badLink: "This link did not work. Open the email and tap the button again.",
+    failed: "Something went wrong. Please tap the button again."
+  };
+  /* Which answers fit which button. A "reached" tap is never answered with a pause; if it were, the page says
+     something went wrong rather than show a pause sentence. */
+  var FITS = {
+    reached: { reached: true, ended: true, not_overdue: true },
+    later: { reached: true, paused: true, pause_limit: true, ended: true, not_overdue: true }
+  };
+  var line = document.getElementById('line');
+  var button = document.getElementById('action');
+  var match = /^([A-Za-z0-9_-]{16,128})&a=(reached|later)$/.exec(location.hash.slice(1));
+  var token = match ? match[1] : '';
+  var next = match ? match[2] : '';
+  var busy = false;
+
+  /* If the part after "#" changes while the page is open, start again from the new address. */
+  window.addEventListener('hashchange', function () { location.reload(); });
+
+  function show(text, action) {
+    line.textContent = text;
+    if (action) {
+      next = action;
+      button.textContent = action === 'reached' ? TEXT.reachedButton : TEXT.laterButton;
+      button.hidden = false;
+    } else {
+      button.hidden = true;
+    }
+  }
+
+  function send(action) {
+    var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 20000) : null;
+    return fetch(ACTION_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: token, action: action }),
+      credentials: 'omit',
+      cache: 'no-store',
+      referrerPolicy: 'no-referrer',
+      redirect: 'error',
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (res) {
+      if (res.status === 410) return 'gone';
+      if (!res.ok) throw new Error('status');
+      return res.json().then(function (data) {
+        if (!data || data.ok !== true || typeof data.status !== 'string' || !FITS[action].hasOwnProperty(data.status)) throw new Error('answer');
+        return data.status;
+      });
+    }).finally(function () {
+      if (timer) clearTimeout(timer);
+    });
+  }
+
+  button.addEventListener('click', function () {
+    if (busy || !token) return;
+    var action = next;
+    busy = true;
+    button.setAttribute('aria-disabled', 'true');
+    send(action).then(function (status) {
+      if (status === 'gone') show(TEXT.badLink, null);
+      else if (status === 'pause_limit') show(TEXT.pause_limit, 'reached');
+      else show(TEXT[status], null);
+    }, function () {
+      show(TEXT.failed, action);
+    }).finally(function () {
+      busy = false;
+      button.removeAttribute('aria-disabled');
+    });
+  });
+
+  if (token) show('', next);
+  else show(TEXT.badLink, null);
+})();
+</script>
+</body>
+</html>
