@@ -20,7 +20,7 @@
   When the server address is known, add its origin to connect-src, for example:  connect-src 'self' https://*.googleapis.com *.google.com https://*.gstatic.com data: blob: https://live-api.example.com
   scripts/test-live-page.mjs fails if the hosts here are not Google's documented ones, or if connect-src and DATA_URL disagree.
 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://*.googleapis.com https://*.gstatic.com *.google.com 'unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' https://*.googleapis.com https://*.gstatic.com *.google.com *.googleusercontent.com data:; font-src 'self'; connect-src 'self' https://*.googleapis.com *.google.com https://*.gstatic.com data: blob: https://jjegpldalxpthcgmhcfh.supabase.co; worker-src blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://*.googleapis.com https://*.gstatic.com *.google.com 'unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' https://*.googleapis.com https://*.gstatic.com *.google.com *.googleusercontent.com data:; font-src 'self'; connect-src 'self' https://*.googleapis.com *.google.com https://*.gstatic.com data: blob: https://lvrxybqkhsfitmkqqcfm.supabase.co; worker-src blob:; base-uri 'none'; form-action 'none'">
 <link rel="stylesheet" href="live.css">
 <!-- These three run first, in this order. live-app.js reads the part of the address after "#" and removes it from the address bar before the page is drawn. -->
 <script src="live-config.js"></script>

@@ -9,7 +9,7 @@
   root.COASTMATE_LIVE_CONFIG = {
     /* The address of the server that returns the trip data (docs/live-page-spec.md). EMPTY until the server exists: with no address the page makes no request and shows
        "Can't reach the server. Trying again." for a link that looks valid. The token is never put in this address; it is sent in a request header. */
-    DATA_URL: 'https://jjegpldalxpthcgmhcfh.supabase.co/functions/v1/live-trip',
+    DATA_URL: 'https://lvrxybqkhsfitmkqqcfm.supabase.co/functions/v1/live-trip',
 
     /* Google Maps (decided Oct 19 2026). The key is named "CoastMate Live Page Maps" in Google Cloud. It is a public browser key: it sits in this file, which anyone can read. What protects it
        is its restriction in Google Cloud: the Maps JavaScript API only, and only from https://coastmate.ai/* and https://www.coastmate.ai/*. Because of that it does NOT work from localhost or from

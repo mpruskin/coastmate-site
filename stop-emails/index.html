@@ -9,10 +9,10 @@
 <meta name="color-scheme" content="light dark">
 <!--
   Content-Security-Policy: this page's own inline style and script, this site's images and font, and one server address.
-    connect-src  only the Test project (the same origin as STOP_URL below). Change both together when Marc says live.
+    connect-src  only the live project (the same origin as STOP_URL below). Change both together.
     Not allowed: other scripts, frames, forms, <base>, everything else.
 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; font-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://jjegpldalxpthcgmhcfh.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; font-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://lvrxybqkhsfitmkqqcfm.supabase.co; base-uri 'none'; form-action 'none'">
 <style>
   :root { --ink: #0b1f44; --muted: #4a5a78; --line: #d5dbe6; --brand: #012562; --brand-text: #ffffff; --bg: #f5f7fb; --card: #ffffff; }
   @media (prefers-color-scheme: dark) {
@@ -59,10 +59,9 @@
   <nav class="footer" aria-label="Privacy, terms and support"><a href="../privacy.html">Privacy</a><a href="../terms.html">Terms</a><a href="../support.html">Support</a></nav>
 </main>
 <script>
-/* The server's "Stop these emails" function. THIS POINTS AT THE TEST SERVER (Tyler's Test project).
-   It must change to the live address when Marc says live, together with connect-src in the
-   Content-Security-Policy above. */
-var STOP_URL = 'https://jjegpldalxpthcgmhcfh.supabase.co/functions/v1/email-stops';
+/* The server's "Stop these emails" function. THIS POINTS AT THE LIVE SERVER.
+   It must always match connect-src in the Content-Security-Policy above. */
+var STOP_URL = 'https://lvrxybqkhsfitmkqqcfm.supabase.co/functions/v1/email-stops';
 
 /* The token is the part of the address after "#" (coastmate.ai/stop-emails/#<token>), so it never reaches a
    server log. This page never stores it, never puts it in a query string and never writes it to the console. */
